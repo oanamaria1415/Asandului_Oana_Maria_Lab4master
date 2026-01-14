@@ -5,6 +5,8 @@ using System;
 using System.Linq;
 using System.IO;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations; // ✅ ADĂUGAT
+
 namespace Asandului_Oana_Maria_Lab4master
 {
     public partial class PricePredictionModel
@@ -25,6 +27,7 @@ namespace Asandului_Oana_Maria_Lab4master
 
             [LoadColumn(2)]
             [ColumnName(@"passenger_count")]
+            [Range(1, 6, ErrorMessage = "Numărul de pasageri trebuie să fie între 1 și 6.")] // ✅ ADĂUGAT
             public float Passenger_count { get; set; }
 
             [LoadColumn(3)]
@@ -33,18 +36,19 @@ namespace Asandului_Oana_Maria_Lab4master
 
             [LoadColumn(4)]
             [ColumnName(@"trip_distance")]
+            [Range(0.1, 1000, ErrorMessage = "Distanța trebuie să fie pozitivă.")] // ✅ ADĂUGAT
             public float Trip_distance { get; set; }
 
             [LoadColumn(5)]
             [ColumnName(@"payment_type")]
             public string Payment_type { get; set; }
 
+            // Atenție: fare_amount e de regulă target/label în dataset.
+            // Dacă îl folosești ca INPUT în formular, lasă-l; altfel îl poți scoate din form.
             [LoadColumn(6)]
             [ColumnName(@"fare_amount")]
             public float Fare_amount { get; set; }
-
         }
-
         #endregion
 
         /// <summary>
@@ -79,15 +83,13 @@ namespace Asandului_Oana_Maria_Lab4master
 
             [ColumnName(@"Score")]
             public float Score { get; set; }
-
         }
-
         #endregion
 
         private static string MLNetModelPath = Path.GetFullPath("PricePredictionModel.mlnet");
 
-        public static readonly Lazy<PredictionEngine<ModelInput, ModelOutput>> PredictEngine = new Lazy<PredictionEngine<ModelInput, ModelOutput>>(() => CreatePredictEngine(), true);
-
+        public static readonly Lazy<PredictionEngine<ModelInput, ModelOutput>> PredictEngine =
+            new Lazy<PredictionEngine<ModelInput, ModelOutput>>(() => CreatePredictEngine(), true);
 
         private static PredictionEngine<ModelInput, ModelOutput> CreatePredictEngine()
         {
